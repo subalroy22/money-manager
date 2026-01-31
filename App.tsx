@@ -1,20 +1,32 @@
+import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import AppNavigation from './src/navigation';
+import ErrorBoundary from './src/components/common/ErrorBoundary';
+import { AppProvider, DataProvider } from './src/context';
 
 export default function App() {
+  const handleError = (error: Error, errorInfo: React.ErrorInfo) => {
+    // Log error to crash reporting service
+    console.error('App Error:', error, errorInfo);
+
+    // Here you could send to a crash reporting service like Crashlytics
+    // crashlytics().recordError(error);
+  };
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ErrorBoundary onError={handleError}>
+          <AppProvider>
+            <DataProvider>
+              <AppNavigation />
+              <StatusBar style="auto" />
+            </DataProvider>
+          </AppProvider>
+        </ErrorBoundary>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
